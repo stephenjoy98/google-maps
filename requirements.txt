@@ -1,0 +1,5 @@
+contourpy
+numpy
+pillow
+scipy
+shapely
