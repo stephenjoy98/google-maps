@@ -65,6 +65,10 @@ python3 -m unittest tests.test_layers
 It exits with an error, naming the source, when one couldn't be read; the rest is still written.
 `tools/preview.js` draws the finished files on a map.
 
+The **Layers** workflow does this on the 3rd of every month and commits the new files to `main`; it can also be run by
+hand from the Actions tab. If a source can't be read it fails and last month's files stay. My Maps still needs the new
+files imported by hand.
+
 To add a city, see `layers/cities.py`; for cameras, `layers/webcams.py` (official feeds only).
 
 ## Data terms
