@@ -11,6 +11,7 @@ Changes to the layers and how they're made, newest first. The monthly rebuilds o
 ### Fixed
 
 - New Orleans finds each year's data by itself, so its zones don't go stale after New Year.
+- Detroit, Baltimore and the others on the same kind of server keep working when a city renames its table's id column.
 
 ### Changed
 

@@ -42,8 +42,13 @@ def socrata(domain, dataset, where, columns, page=50000):
         offset += page
 
 
-def arcgis(layer, where, columns, order="OBJECTID", page=1000):
+def arcgis(layer, where, columns, page=1000):
     """Every feature's attributes, plus `_lon` and `_lat` in WGS 84, from an ArcGIS layer."""
+    # Paging needs a fixed order. The id column's name differs per layer and changes when a city republishes its table
+    # (Detroit's did on 2026-12-28), so ask for it.
+    about = get_json(layer, {"f": "json"})
+    order = about.get("objectIdField") or next(
+        (f["name"] for f in about.get("fields") or [] if f["type"] == "esriFieldTypeOID"), "OBJECTID")
     offset = 0
     while True:
         reply = get_json(layer + "/query", {

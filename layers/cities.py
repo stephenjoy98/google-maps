@@ -202,7 +202,7 @@ def baltimore(since):
     where = (f"CrimeDateTime>=DATE '{since}' AND (Description LIKE 'AGG. ASSAULT%' OR Description LIKE 'ROBBERY%' "
              "OR Description LIKE 'HOMICIDE%' OR Description LIKE '%SHOOTING%' OR Description LIKE 'WEAPON%')")
     return rows_to_incidents(
-        arcgis(layer, where, "CCNumber,CrimeDateTime,Weapon,Latitude,Longitude", "RowID"),
+        arcgis(layer, where, "CCNumber,CrimeDateTime,Weapon,Latitude,Longitude"),
         "CrimeDateTime", "Latitude", "Longitude", lambda r: weapon_in((r["Weapon"] or "").replace("_", " ")),
         "CCNumber")
 
@@ -213,7 +213,7 @@ def detroit(since):
     where = (f"incident_occurred_at>=DATE '{since}' AND offense_category IN ('AGGRAVATED ASSAULT','ROBBERY',"
              "'HOMICIDE','WEAPONS OFFENSES')")
     return rows_to_incidents(
-        arcgis(layer, where, "report_number,incident_occurred_at,charge_description", "ESRI_OID"),
+        arcgis(layer, where, "report_number,incident_occurred_at,charge_description"),
         "incident_occurred_at", "_lat", "_lon", lambda r: weapon_in(r["charge_description"]), "report_number")
 
 
