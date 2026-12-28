@@ -15,6 +15,7 @@ Changes to the layers and how they're made, newest first. The monthly rebuilds o
 
 ### Changed
 
+- A city or camera source with a problem keeps its previous data instead of holding up everything else.
 - Checks skip pull requests that only change docs, and a newer push cancels the older check.
 
 ## 2026-12-25

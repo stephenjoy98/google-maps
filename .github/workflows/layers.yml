@@ -30,8 +30,9 @@ jobs:
           cache-dependency-path: requirements.txt
       - run: pip install -r requirements.txt
       - run: python3 -m unittest tests.test_layers
-      # Fails when a source can't be read, so a city never silently disappears: the files from last month stay.
+      # A source that can't be read, or has lost most of its data, keeps last time's zones or cameras.
       - run: python3 build.py
+        id: build
       - uses: actions/upload-artifact@v4
         with:
           name: maps
@@ -45,3 +46,9 @@ jobs:
           git diff --cached --quiet && exit 0
           git commit -m "Monthly rebuild of the layers"
           git push
+      # After saving the rest, so a broken source is noticed (GitHub emails about a failed run) without holding it up.
+      - name: Alert about sources that kept old data
+        if: github.event_name != 'pull_request' && steps.build.outputs.problems != '0'
+        run: |
+          echo "Some sources had a problem and kept last time's data. See the warnings on this run."
+          exit 1

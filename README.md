@@ -62,11 +62,12 @@ python3 build.py crime --city Toronto   # one city, to try something out (overwr
 python3 -m unittest tests.test_layers
 ```
 
-It exits with an error, naming the source, when one couldn't be read; the rest is still written.
+It names any source that had a problem, and exits with an error if there was nothing earlier to keep for it.
 `tools/preview.js` draws the finished files on a map.
 
 The **Layers** workflow does this on the 3rd of every month and commits the new files to `main`; it can also be run by
-hand from the Actions tab. If a source can't be read it fails and last month's files stay. My Maps still needs the new
+hand from the Actions tab. A source that can't be read, or has suddenly lost over half its data, keeps its previous zones
+or cameras; the rest is updated, and the run is marked as failed so it gets noticed. My Maps still needs the new
 files imported by hand.
 
 To add a city, see `layers/cities.py`; for cameras, `layers/webcams.py` (official feeds only).

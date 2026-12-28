@@ -1,5 +1,6 @@
 """Writes layers as KMZ files (a zip with the KML and its icons) that Google My Maps can import."""
 import io
+import re
 import zipfile
 from xml.sax.saxutils import escape
 
@@ -33,6 +34,28 @@ def area(name, html, polygon):
 
 def pin(name, html, icon, lon, lat):
     return _mark(name, html, icon, f"<Point><coordinates>{lon:.6f},{lat:.6f}</coordinates></Point>")
+
+
+def saved(path):
+    """The marks in a layer written earlier, as text, or none when there's no such file."""
+    if not path.exists():
+        return []
+    with zipfile.ZipFile(path) as pack:
+        return re.findall(r"<Placemark>.*?</Placemark>", pack.read("doc.kml").decode(), re.S)
+
+
+def of_city(marks, city):
+    return [m for m in marks if m.split("</name>")[0].endswith(f", {escape(city)}")]
+
+
+def of_source(marks, source):
+    return [m for m in marks if f">{escape(source)}</a>]]>" in m]
+
+
+def incidents_in(marks):
+    """How many incidents these areas say they hold (pins repeat their area's number, so they don't count)."""
+    found = (re.search(r"<b>([\d,]+) serious incidents", m) for m in marks if "<Polygon>" in m)
+    return sum(int(f[1].replace(",", "")) for f in found if f)
 
 
 def write(path, title, about, marks, icons):

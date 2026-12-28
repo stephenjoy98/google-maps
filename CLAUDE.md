@@ -43,7 +43,7 @@ app: no APK, no app-common submodule, no version number.
 - `tools/preview.js` draws the built files on a map (OpenFreeMap; CARTO's tiles need a key). Look at it before saying a
   change works. The README's picture is `docs/preview.png`.
 - `.github/workflows/layers.yml`: on a pull request it tests and builds (not for docs only); on the 3rd of each month (cron `23 10 3 * *`,
-  in UTC as GitHub requires) it also commits `maps/` to `main`. A source that can't be read fails the run and last
-  month's files stay. First run on `main` worked (2026-12-28).
+  in UTC as GitHub requires) it also commits `maps/` to `main`. A source that fails or loses over half its data
+  keeps its old marks; the rest is saved, then the run fails on purpose as an alert. First run on `main` worked (2026-12-28).
 - Add a city in `layers/cities.py`, cameras in `layers/webcams.py`, and keep README's table and "Not included" true, with CHANGELOG and
   THIRD_PARTY_NOTICES.
