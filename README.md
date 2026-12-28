@@ -75,4 +75,11 @@ To add a city, see `layers/cities.py`; for cameras, `layers/webcams.py` (officia
 
 The Vancouver Police Department's data is for **free, non-commercial public use only**, and VPD asks people not to rely
 on it to judge how safe a specific place is. The other sources have their own open licences, linked from each card. No
-police records are stored in this repo, only the finished areas and their totals.
+police records are stored in this repo, only the finished areas and their totals. Every source's terms are in
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+## More
+
+[Changelog](CHANGELOG.md) · [How it works](docs/ARCHITECTURE.md) · [Contributing](CONTRIBUTING.md)
+
+The code is [GPL-3.0-or-later](LICENSE). The files in `maps/` keep the terms of the data they're made from ([NOTICE](NOTICE)).
