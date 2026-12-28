@@ -1,6 +1,7 @@
 # CLAUDE.md — google-maps
 
-Working notes for Claude. README.md describes the layers for users; this keeps the decisions behind them.
+Working notes for Claude. README.md describes the layers for users, docs/ARCHITECTURE.md the code; this
+keeps the decisions behind them.
 
 ## The project
 
@@ -9,6 +10,7 @@ app: no APK, no app-common submodule, no version number.
 
 - Owner **@stephenjoy98** (Canada). Repo `stephenjoy98/google-maps`, public, default branch `main`; work on a branch and
   open a draft pull request. Commit trailers from the session's system reminder; no model names in commits or code.
+- Licence: GPL-3.0-or-later for the code only; `maps/` keeps its data's terms (NOTICE, THIRD_PARTY_NOTICES.md).
 - **Shared rules** are in [app-common](https://github.com/stephenjoy98/app-common)'s CLAUDE.md: read its latest `main`.
   Most are for Android (theme, dock, haptics, settings, emulator tests) and don't apply here. These do: before/after or
   mockup pictures for a visible change, docs kept true, and progress in chat.
@@ -40,7 +42,8 @@ app: no APK, no app-common submodule, no version number.
   `maps/Crime Zones.kmz` with only that city: don't commit that.
 - `tools/preview.js` draws the built files on a map (OpenFreeMap; CARTO's tiles need a key). Look at it before saying a
   change works. The README's picture is `docs/preview.png`.
-- `.github/workflows/layers.yml`: on a pull request it tests and builds; on the 3rd of each month (cron `23 10 3 * *`,
+- `.github/workflows/layers.yml`: on a pull request it tests and builds (not for docs only); on the 3rd of each month (cron `23 10 3 * *`,
   in UTC as GitHub requires) it also commits `maps/` to `main`. A source that can't be read fails the run and last
   month's files stay. The commit step has not run yet (2026-12-28).
-- Add a city in `layers/cities.py`, cameras in `layers/webcams.py`, and keep README's table and "Not included" true.
+- Add a city in `layers/cities.py`, cameras in `layers/webcams.py`, and keep README's table and "Not included" true, with CHANGELOG and
+  THIRD_PARTY_NOTICES.

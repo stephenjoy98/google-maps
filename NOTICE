@@ -1,0 +1,10 @@
+Crime Zones and Live Webcams (google-maps)
+Copyright (C) 2026 @stephenjoy98
+
+This program is free software: you can redistribute it and/or modify it under the terms of the GNU General
+Public License as published by the Free Software Foundation, either version 3 of the License, or (at your
+option) any later version. See LICENSE.
+
+The licence covers the code. The files in maps/ and the picture docs/preview.png are made from other people's data and
+keep its terms; they are not under the GPL. In particular, the Vancouver zones in "maps/Crime Zones.kmz" are derived from
+Vancouver Police Department data, which is for free, non-commercial public use only. See THIRD_PARTY_NOTICES.md.
