@@ -148,10 +148,19 @@ def new_orleans(since):
              "'%HOMICIDE%' OR typetext like 'AGGRAVATED ASSAULT%' OR typetext like 'AGGRAVATED BATTERY%' OR typetext "
              "like '%CUTTING%' OR typetext='DISCHARGING FIREARM') AND typetext not like '%DOMESTIC%' AND "
              "dispositiontext not like '%UNFOUNDED%'")
-    for row in socrata("data.nola.gov", "es9j-6y5d", where, "nopd_item,timecreate,typetext,location"):
-        lon, lat = (row.get("location") or {}).get("coordinates", (None, None))
-        yield from rows_to_incidents([{**row, "lat": lat, "lon": lon}], "timecreate", "lat", "lon",
-                                     lambda r: weapon_in(r["typetext"]), "nopd_item")
+    # A dataset per year. The new year's may not be there yet in early January, so a missing one is fine.
+    found = get_json("https://data.nola.gov/api/catalog/v1", {
+        "domains": "data.nola.gov", "search_context": "data.nola.gov", "q": "calls for service", "only": "datasets",
+        "limit": 100})["results"]
+    ids = {r["resource"]["name"]: r["resource"]["id"] for r in found}
+    for year in range(since.year, date.today().year + 1):
+        dataset = ids.get(f"Calls for Service {year}")
+        if dataset is None:
+            continue
+        for row in socrata("data.nola.gov", dataset, where, "nopd_item,timecreate,typetext,location"):
+            lon, lat = (row.get("location") or {}).get("coordinates", (None, None))
+            yield from rows_to_incidents([{**row, "lat": lat, "lon": lon}], "timecreate", "lat", "lon",
+                                         lambda r: weapon_in(r["typetext"]), "nopd_item")
 
 
 def baton_rouge(since):
@@ -193,7 +202,7 @@ def baltimore(since):
     where = (f"CrimeDateTime>=DATE '{since}' AND (Description LIKE 'AGG. ASSAULT%' OR Description LIKE 'ROBBERY%' "
              "OR Description LIKE 'HOMICIDE%' OR Description LIKE '%SHOOTING%' OR Description LIKE 'WEAPON%')")
     return rows_to_incidents(
-        arcgis(layer, where, "CCNumber,CrimeDateTime,Weapon,Latitude,Longitude", "RowID"),
+        arcgis(layer, where, "CCNumber,CrimeDateTime,Weapon,Latitude,Longitude"),
         "CrimeDateTime", "Latitude", "Longitude", lambda r: weapon_in((r["Weapon"] or "").replace("_", " ")),
         "CCNumber")
 
@@ -204,7 +213,7 @@ def detroit(since):
     where = (f"incident_occurred_at>=DATE '{since}' AND offense_category IN ('AGGRAVATED ASSAULT','ROBBERY',"
              "'HOMICIDE','WEAPONS OFFENSES')")
     return rows_to_incidents(
-        arcgis(layer, where, "report_number,incident_occurred_at,charge_description", "ESRI_OID"),
+        arcgis(layer, where, "report_number,incident_occurred_at,charge_description"),
         "incident_occurred_at", "_lat", "_lon", lambda r: weapon_in(r["charge_description"]), "report_number")
 
 

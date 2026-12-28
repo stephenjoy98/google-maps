@@ -100,6 +100,24 @@ class Files(unittest.TestCase):
         with self.assertRaises(ValueError):
             kml.write(Path("/nonexistent"), "t", "", ["x"] * 2001, {})
 
+    def test_an_old_layer_gives_back_a_city(self):
+        square = Point(0, 0).buffer(1)
+        text = "<b>1,234 serious incidents reported</b>"
+        marks = [kml.area("Zone 1, York", text, square), kml.pin("Gun crime, York", text, "gun", 1, 2),
+                 kml.area("Zone 1, New York", "<b>5 serious incidents reported</b>", square)]
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "a.kmz"
+            self.assertEqual(kml.saved(path), [])
+            kml.write(path, "t", "", marks, {"gun": icons.png("gun")})
+            self.assertEqual(kml.saved(path), marks)
+        self.assertEqual(kml.of_city(marks, "York"), marks[:2])
+        self.assertEqual(kml.incidents_in(kml.of_city(marks, "York")), 1234)
+
+    def test_an_old_layer_gives_back_a_source(self):
+        mark = kml.pin("a", 'Source: <a href="u">Caltrans, Los Angeles</a>', "camera", 1, 2)
+        self.assertEqual(kml.of_source([mark], "Caltrans, Los Angeles"), [mark])
+        self.assertEqual(kml.of_source([mark], "Los Angeles"), [])
+
     def test_one_camera_per_place(self):
         a, b = Camera("a", 1, 2, "u"), Camera("b", 1.00001, 2, "u")
         self.assertEqual(one_per_place([a, b]), [a])

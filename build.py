@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Builds the My Maps layers into maps/: "Crime Zones" and "Live Webcams"."""
 import argparse
+import os
 import sys
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
@@ -17,11 +18,17 @@ CAUTION = ("Where this city's reported serious crime concentrates. Busy places h
            "are there. It isn't a prediction or advice on where it is safe.")
 
 
+SHRUNK = 0.5  # a source with less than this share of last time's data is broken or half uploaded, not suddenly calm
+
+
+KEPT, LOST = "Kept last time's.", "Nothing to keep: it's missing."
+
+
 def attempt(job):
-    """(result, None) or (None, error), so one portal being down doesn't lose the other cities."""
+    """(result, None) or (None, error), so one portal being down doesn't stop the others."""
     try:
         return job(), None
-    except Exception as error:  # noqa: BLE001 - reported at the end, and the build fails
+    except Exception as error:  # noqa: BLE001 - reported at the end
         return None, f"{type(error).__name__}: {str(error)[:200]}"
 
 
@@ -57,9 +64,18 @@ def crime_zones(only):
     with ThreadPoolExecutor(8) as pool:
         results = list(pool.map(lambda c: attempt(lambda: city_zones(c, since)), cities))
     areas, pins, failed = [], [], []
+    path = OUT / "Crime Zones.kmz"
+    earlier = kml.saved(path)
     for city, (found, error) in zip(cities, results):
+        old = kml.of_city(earlier, city.name)
+        if not error:
+            now, before = sum(z.incidents for z in found[0]), kml.incidents_in(old)
+            if now < SHRUNK * before:
+                error = f"only {now} incidents in its zones, {before} last time"
         if error:
-            failed.append(f"{city.name}: {error}")
+            failed.append(f"{city.name}: {error}. " + (KEPT if old else LOST))
+            areas += [m for m in old if "<Polygon>" in m]
+            pins += [m for m in old if "<Polygon>" not in m]
             continue
         zones, first, last = found
         print(f"{city.name}: {len(zones)} zones, {first} to {last}")
@@ -70,7 +86,7 @@ def crime_zones(only):
                 title = {GUN: "Gun crime", KNIFE: "Knife crime"}.get(weapon, "Serious crime")
                 pins.append(kml.pin(f"{title}, {city.name}", text, weapon or "warning", lon, lat))
     if areas:
-        kml.write(OUT / "Crime Zones.kmz", "Crime Zones", CAUTION, areas + pins,
+        kml.write(path, "Crime Zones", CAUTION, areas + pins,
                   {n: icons.png(n) for n in (GUN, KNIFE, "warning")})
     return failed
 
@@ -80,8 +96,12 @@ def live_webcams():
         results = list(pool.map(lambda s: attempt(lambda: one_per_place(s.fetch())), SOURCES))
     layers, failed = defaultdict(list), []
     for source, (cameras, error) in zip(SOURCES, results):
-        if error or not cameras:
-            failed.append(f"{source.name}: {error or 'no cameras'}")
+        old = kml.of_source(kml.saved(OUT / f"Live Webcams {source.layer}.kmz"), source.name)
+        if not error and (not cameras or len(cameras) < SHRUNK * len(old)):
+            error = f"only {len(cameras)} cameras, {len(old)} last time"
+        if error:
+            failed.append(f"{source.name}: {error}. " + (KEPT if old else LOST))
+            layers[source.layer] += old
             continue
         print(f"{source.name}: {len(cameras)} cameras")
         for camera in cameras:
@@ -108,8 +128,11 @@ def main():
     if options.layer != "crime":
         failed += live_webcams()
     for line in failed:
-        print("FAILED", line, file=sys.stderr)
-    return 1 if failed else 0
+        print("::warning::" + line if os.environ.get("GITHUB_ACTIONS") else "PROBLEM " + line)
+    if os.environ.get("GITHUB_OUTPUT"):  # for the workflow, which alerts after saving what did work
+        with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+            output.write(f"problems={len(failed)}\n")
+    return 1 if any(line.endswith(LOST) for line in failed) else 0
 
 
 if __name__ == "__main__":

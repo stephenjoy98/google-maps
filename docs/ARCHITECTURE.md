@@ -44,5 +44,9 @@ nears 2,000 cameras, move a source to another layer name.
 ## Automation
 
 `.github/workflows/layers.yml` tests and builds on pull requests, except those that only change docs; a newer push
-cancels the older run. On the 3rd of each month, or by hand, it also commits `maps/` to `main`. It fails without
-committing if any source couldn't be read, so a city can't silently disappear.
+cancels the older run. On the 3rd of each month, or by hand, it also commits `maps/` to `main`.
+
+`build.py` compares each source with the file from last time. One that fails, or has under half as much (Detroit once
+stopped halfway through uploading its table), keeps its old marks. The dates in its cards show how old they are. The
+monthly run saves the rest and then fails on purpose, so GitHub sends an email. A source with nothing to keep stops the
+build before anything is saved.
