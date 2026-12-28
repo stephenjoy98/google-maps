@@ -8,6 +8,10 @@ Changes to the layers and how they're made, newest first. The monthly rebuilds o
 
 - Licence (GPL-3.0-or-later for the code), notices with every source's terms, and docs for contributors.
 
+### Fixed
+
+- New Orleans finds each year's data by itself, so its zones don't go stale after New Year.
+
 ### Changed
 
 - Checks skip pull requests that only change docs, and a newer push cancels the older check.

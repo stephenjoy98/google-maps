@@ -44,6 +44,6 @@ app: no APK, no app-common submodule, no version number.
   change works. The README's picture is `docs/preview.png`.
 - `.github/workflows/layers.yml`: on a pull request it tests and builds (not for docs only); on the 3rd of each month (cron `23 10 3 * *`,
   in UTC as GitHub requires) it also commits `maps/` to `main`. A source that can't be read fails the run and last
-  month's files stay. The commit step has not run yet (2026-12-28).
+  month's files stay. First run on `main` worked (2026-12-28).
 - Add a city in `layers/cities.py`, cameras in `layers/webcams.py`, and keep README's table and "Not included" true, with CHANGELOG and
   THIRD_PARTY_NOTICES.
