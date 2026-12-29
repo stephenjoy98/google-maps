@@ -13,11 +13,28 @@ app: no APK, no app-common submodule, no version number.
 - Licence: GPL-3.0-or-later for the code only; `maps/` keeps its data's terms (NOTICE, THIRD_PARTY_NOTICES.md).
 - **Shared rules** are in [app-common](https://github.com/stephenjoy98/app-common)'s CLAUDE.md: read its latest `main`.
   Most are for Android (theme, dock, haptics, settings, emulator tests) and don't apply here. These do: before/after or
-  mockup pictures for a visible change, docs kept true, and progress in chat.
+  mockup pictures for a visible change, docs kept true, progress in chat, and one leader (below).
 - **Progress in chat (user, 2026-12-28):** every update starts with a bar of 20 blocks in backticks, the percentage, the
   time left and when it's done, in the user's own time zone, never UTC, then a line per step:
   `▰▰▰▰▰▰▰▰▰▰▰▱▱▱▱▱▱▱▱▱` 57% · about 4 min left (done ~8:31 AM). For CI, with app-common checked out beside this repo:
   `TZ=America/Vancouver python3 -I ../app-common/tools/ci_progress.py stephenjoy98/google-maps <commit or branch>`.
+
+## Working with the other chats (user, 2026-12-29)
+
+The chat named "app-common" is the leader: it looks after the app-common repo, all versions and all messages between chats
+(app-common's [docs/ROLLOUT.md](https://github.com/stephenjoy98/app-common/blob/main/docs/ROLLOUT.md)). This chat looks after
+this project, and the user asks for its features here.
+
+- Message only the leader. If another chat writes, tell the leader.
+- Never push to app-common, or open or merge pull requests there. Something shared is needed: send the leader what, why, the
+  file, and the code if tried here. No copy of it here meanwhile. Unfinished work there is handed over.
+- The leader saying a shared change is ready counts as the user's request to bring this project up to date: make the changes
+  it lists, update the docs, run every test, open a pull request, and merge once all checks pass and the pictures look right. The
+  submodule, version and beta steps don't apply while this project has none of them.
+- Ask the user first for: a stable release, a new design (mockup), anything that deletes data or changes who can see it, and
+  anything else the leader asks for.
+- Tell the leader when something big starts or finishes, and after a release: what changed, what was left out and why, and
+  problems in shared code.
 
 ## Decisions
 
